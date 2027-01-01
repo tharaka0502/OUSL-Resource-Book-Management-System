@@ -94,3 +94,14 @@
     #books-container > .text-center, #pending-container > .text-center { grid-column: 1 / -1; }
     #admin-panel { max-width: 520px; }
     #book-modal, #lock-modal { align-items: center; }
+
+        @media (min-width: 1024px) {
+  #portal-shell > main {
+    max-width: 1200px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  #portal-shell nav.fixed {
+    display: none;
+  }
+}
