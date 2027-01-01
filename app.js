@@ -387,7 +387,7 @@ function renderAdminPanel() {
     if (!panel) {
         panel = document.createElement('div');
         panel.id = 'admin-panel';
-        panel.className = 'w-full my-4 p-4 rounded-2xl border border-ousl-gold bg-white dark:bg-slate-800 dark:text-white space-y-3';
+        panel.className = 'w-full p-4 rounded-2xl border border-ousl-gold bg-white dark:bg-slate-800 dark:text-white space-y-3 shadow-sm';
         const field = 'w-full h-10 px-3 rounded-lg border border-ousl-border bg-white dark:bg-slate-900 text-[13px]';
         panel.innerHTML = `<div class="flex items-center justify-between gap-2">
                 <h2 class="font-semibold text-[15px]">Admin panel</h2>
@@ -411,28 +411,21 @@ function renderAdminPanel() {
         panel.querySelector('form').addEventListener('submit', addBook);
     }
 
-    const tabHome = document.getElementById('tab-home');
     const searchInput = document.getElementById('search-input');
+    const searchWrap = searchInput ? searchInput.parentElement : null;
+    const filterBar = document.getElementById('filter-chips-bar');
+    const tabHome = document.getElementById('tab-home');
 
-    // #search-input එකේ immediate wrapper එක (හරි #search-input itself) අල්ලන්න
-    const searchRow = searchInput
-        ? (searchInput.closest('[data-search-row], .search-row, .search-wrap') || searchInput.parentElement || searchInput)
-        : null;
-
-    if (tabHome && searchRow && tabHome.contains(searchRow)) {
-        // searchRow එක tabHome එකේ direct child නොවේ නම්, tabHome ඇතුළේ ඒකේ top-level ancestor එකට පස්සේ දාන්න
-        let anchor = searchRow;
-        while (anchor.parentElement && anchor.parentElement !== tabHome) {
-            anchor = anchor.parentElement;
-        }
-        anchor.insertAdjacentElement('afterend', panel);
+    if (searchWrap && searchWrap.parentElement === tabHome) {
+        searchWrap.insertAdjacentElement('afterend', panel);
+    } else if (filterBar && filterBar.parentElement === tabHome) {
+        tabHome.insertBefore(panel, filterBar);
     } else if (tabHome) {
         tabHome.append(panel);
     }
 
     panel.style.display = isAdmin() ? '' : 'none';
 }
-
 // Modals
 function openBookModal(id) {
     const b = booksData.find(x => x.id === id);
