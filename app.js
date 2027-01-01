@@ -387,25 +387,38 @@ function renderAdminPanel() {
     if (!panel) {
         panel = document.createElement('div');
         panel.id = 'admin-panel';
-        panel.className = 'm-4 p-3.5 rounded-2xl border border-ousl-gold bg-white dark:bg-slate-800 dark:text-white space-y-2';
-        const field = 'w-full h-9 px-2 rounded-lg border border-ousl-border bg-white dark:bg-slate-900 text-[13px]';
-        panel.innerHTML = `<h2 class="font-semibold text-[14px]">Admin panel</h2>
-            <form id="admin-add-form" class="space-y-2">
+        panel.className = 'my-4 p-4 rounded-2xl border border-ousl-gold bg-white dark:bg-slate-800 dark:text-white space-y-3';
+        const field = 'w-full h-10 px-3 rounded-lg border border-ousl-border bg-white dark:bg-slate-900 text-[13px]';
+        panel.innerHTML = `<div class="flex items-center justify-between">
+                <h2 class="font-semibold text-[15px]">Admin panel</h2>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 font-semibold">Inventory</span>
+            </div>
+            <form id="admin-add-form" class="grid grid-cols-1 md:grid-cols-4 gap-2.5 items-center">
                 <input name="code" placeholder="Module code" class="${field}">
-                <input name="title" placeholder="Module title" class="${field}">
+                <input name="title" placeholder="Module title" class="${field} md:col-span-2">
                 <select name="level" class="${field}">
                     <option value="Level 3">Level 3</option>
                     <option value="Level 4">Level 4</option>
                     <option value="Level 5|Semester 1">Level 5 - Semester 1</option>
                     <option value="Level 5|Semester 2">Level 5 - Semester 2</option>
                 </select>
-                <button class="w-full h-9 rounded-lg bg-ousl-navyDeep text-white text-[12px] font-semibold">Add module</button>
+                <button class="md:col-span-4 h-10 rounded-lg bg-ousl-navyDeep text-white text-[13px] font-semibold">Add module</button>
             </form>
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="toggleSem2DemoUnlock()" class="h-9 rounded-lg border border-ousl-border text-[12px] font-semibold">Lock / Unlock Sem 2</button>
-                <button type="button" onclick="resetData()" class="h-9 rounded-lg border border-ousl-border text-[12px] font-semibold">Reset data</button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" onclick="toggleSem2DemoUnlock()" class="h-10 rounded-lg border border-ousl-border text-[12px] font-semibold">Lock / Unlock Sem 2</button>
+                <button type="button" onclick="resetData()" class="h-10 rounded-lg border border-ousl-border text-[12px] font-semibold">Reset data</button>
             </div>`;
-        document.getElementById('tab-home').prepend(panel);
+
+        const searchInput = document.getElementById('search-input');
+        const searchAnchor = searchInput?.closest('div[class*="mb-"], div[class*="mt-"], div[class*="p-"], section') || searchInput;
+        const tabHome = document.getElementById('tab-home');
+
+        if (searchAnchor && tabHome?.contains(searchAnchor)) {
+            searchAnchor.insertAdjacentElement('afterend', panel);
+        } else {
+            tabHome?.prepend(panel);
+        }
+
         panel.querySelector('form').addEventListener('submit', addBook);
     }
     panel.style.display = isAdmin() ? '' : 'none';
