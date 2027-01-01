@@ -1,0 +1,65 @@
+.no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #E5E1D8;
+            margin: 0;
+        }
+        .dark body { background-color: #0B1120; }
+        .app-shell {
+            width: 100%;
+            max-width: 390px;
+            min-height: 844px;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up { animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes slideRight {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        .animate-slide-right { animation: slideRight 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake { animation: shake 0.35s ease-in-out; }
+        .sem2-locked-overlay {
+            background: linear-gradient(180deg, rgba(247, 245, 240, 0.55) 0%, rgba(27, 38, 59, 0.15) 100%);
+            backdrop-filter: blur(2.5px);
+        }
+        .dark .sem2-locked-overlay {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.58) 0%, rgba(2, 6, 23, 0.35) 100%);
+        }
+
+        /* Strict Auth Gate: Login only when logged out; Portal only when authenticated */
+        body.auth-logged-out #portal-shell,
+        body.auth-logged-out #chat-fab,
+        body.auth-logged-out #chat-modal,
+        body.auth-logged-out #nav-drawer,
+        body.auth-logged-out #book-modal,
+        body.auth-logged-out #lock-modal {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+        body.auth-logged-out #login-view {
+            display: flex !important;
+        }
+        body.auth-authenticated #login-view {
+            display: none !important;
+        }
+        body.auth-authenticated #portal-shell {
+            display: flex !important;
+        }

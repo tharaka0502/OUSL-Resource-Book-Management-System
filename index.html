@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyOUSL Books — Resource Books Management System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        ousl: {
+                            gold: '#C59B52',
+                            goldLight: '#E5B968',
+                            goldDark: '#9A7638',
+                            navy: '#1B263B',
+                            navyDeep: '#152238',
+                            cream: '#F7F5F0',
+                            border: '#EAE5DC',
+                            maroon: '#4A0E0E',
+                            maroonBtn: '#8A110E',
+                            teal: '#2A9D7B',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="auth-logged-out text-[#1E242B] antialiased transition-colors duration-200">
+    <div id="app" class="app-shell bg-ousl-cream dark:bg-[#0F172A] dark:text-slate-100 flex flex-col overflow-x-hidden">
+
+        <!-- =========================================
+             1. LOGIN VIEW (Default Landing Screen)
+             ========================================= -->
+        <section id="login-view" class="min-h-[844px] flex flex-col bg-[#FAF7F2] dark:bg-[#0F172A]">
+            <div class="bg-ousl-maroon px-6 pt-12 pb-9 text-white">
+                <div class="flex items-center gap-2.5 mb-5">
+                    <div class="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-sm">
+                        <svg class="w-6 h-6 text-ousl-maroon" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm0 2.18l7 3.89v4.93c0 4.5-3.04 8.71-7 9.9-3.96-1.19-7-5.4-7-9.9V8.07l7-3.89z"/>
+                            <path d="M12 7l-4 2.2v1.6l4 2.2 4-2.2V9.2L12 7zm-3 5.2v2l3 1.65 3-1.65v-2l-3 1.65-3-1.65z"/>
+                        </svg>
+                    </div>
+                    <span class="font-serif text-lg tracking-wide text-white/95">MyOUSL Books</span>
+                </div>
+                <h1 class="font-serif text-[28px] leading-[1.22] font-semibold">
+                    Learning that reaches<br>
+                    <span class="italic text-ousl-goldLight">anyone, anywhere,</span> at<br>
+                    any time.
+                </h1>
+            </div>
+
+            <div class="flex-1 px-6 pt-7 pb-8 flex flex-col justify-between">
+                <div id="login-card">
+                    <h2 id="login-heading" class="font-serif text-[28px] text-[#222222] dark:text-white mb-5">Sign in</h2>
+
+                    <div id="login-error" class="hidden mb-4 px-3.5 py-2.5 rounded-lg bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-[13px] font-medium flex items-center gap-2">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+                        </svg>
+                        <span id="login-error-text">Invalid Student ID or password. Please try again.</span>
+                    </div>
+
+                    <form id="login-form" class="space-y-4" novalidate>
+                        <div>
+                            <label id="label-username" for="username" class="block text-[12px] font-semibold uppercase tracking-wider text-[#6E6560] dark:text-slate-400 mb-1.5">Username</label>
+                            <input type="text" id="username" placeholder="Enter your Student ID" autocomplete="username" class="w-full h-12 px-3.5 rounded-lg bg-white dark:bg-slate-800 border border-[#D6CFC7] dark:border-slate-700 text-sm text-[#1E242B] dark:text-white placeholder-[#A09890] focus:outline-none focus:ring-2 focus:ring-ousl-gold/50 focus:border-ousl-gold transition">
+                        </div>
+
+                        <div>
+                            <label id="label-password" for="password" class="block text-[12px] font-semibold uppercase tracking-wider text-[#6E6560] dark:text-slate-400 mb-1.5">Password</label>
+                            <div class="relative">
+                                <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" class="w-full h-12 pl-3.5 pr-11 rounded-lg bg-white dark:bg-slate-800 border border-[#D6CFC7] dark:border-slate-700 text-sm text-[#1E242B] dark:text-white placeholder-[#A09890] focus:outline-none focus:ring-2 focus:ring-ousl-gold/50 focus:border-ousl-gold transition">
+                                <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E6560] hover:text-[#222222] dark:text-slate-400 p-1" aria-label="Show or hide password">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button id="forgot-pw-btn" type="button" onclick="showToast('Reset instructions sent! Contact ithelpdesk@ou.ac.lk')" class="text-[13px] underline text-[#6E6560] dark:text-slate-400 hover:text-ousl-maroonBtn">Forgot password?</button>
+                        </div>
+
+                        <button id="login-submit-btn" type="submit" class="w-full h-12 rounded-lg bg-ousl-maroonBtn hover:bg-[#730D0B] active:scale-[0.99] text-white font-semibold text-[15px] shadow-sm transition">Sign in</button>
+                    </form>
+                </div>
+
+                <!-- Language Switcher -->
+                <div class="pt-6 border-t border-[#E5DFD7] dark:border-slate-700 mt-8">
+                    <div class="flex items-center gap-2 text-[13px] text-[#6E6560] dark:text-slate-400">
+                        <button type="button" data-lang="en" onclick="selectLang(this)" class="lang-btn px-3 py-1 rounded-md bg-[#EFECE6] dark:bg-slate-800 text-[#1E242B] dark:text-white font-medium">English</button>
+                        <span class="text-[#C8C1B8]">/</span>
+                        <button type="button" data-lang="si" onclick="selectLang(this)" class="lang-btn px-3 py-1 rounded-md hover:bg-[#EFECE6] dark:hover:bg-slate-800 transition">සිංහල</button>
+                        <span class="text-[#C8C1B8]">/</span>
+                        <button type="button" data-lang="ta" onclick="selectLang(this)" class="lang-btn px-3 py-1 rounded-md hover:bg-[#EFECE6] dark:hover:bg-slate-800 transition">தமிழ்</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================
+             2. AUTHENTICATED PORTAL SHELL
+             ========================================= -->
+        <div id="portal-shell" class="hidden flex-1 flex-col">
+            <!-- Header (#C59B52) -->
+            <header class="sticky top-0 z-30 h-[62px] bg-ousl-gold px-4 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-2.5">
+                    <button id="menu-btn" class="w-9 h-9 rounded-lg bg-black/10 hover:bg-black/15 flex items-center justify-center text-[#1A1815] transition" aria-label="Open menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+                        </svg>
+                    </button>
+                    <span class="font-semibold text-[16px] text-[#1A1815] tracking-tight">MyOUSL Books</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="dark-mode-toggle" class="w-9 h-9 rounded-lg bg-black/10 hover:bg-black/15 flex items-center justify-center text-[#1A1815] transition" aria-label="Toggle Dark Mode">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>
+                        </svg>
+                    </button>
+                    <button id="notif-btn" onclick="switchTab('pending')" class="relative w-9 h-9 rounded-lg bg-black/10 hover:bg-black/15 flex items-center justify-center text-[#1A1815] transition" aria-label="Pending Alerts">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                        </svg>
+                        <span id="notif-badge" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-ousl-maroonBtn text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </button>
+                    <button id="header-avatar" onclick="switchTab('profile')" class="w-9 h-9 rounded-full bg-ousl-navyDeep text-white font-semibold text-sm flex items-center justify-center shadow-sm" aria-label="Profile">S</button>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="flex-1 px-4 pt-4 pb-24 space-y-4">
+                <!-- TAB 1: HOME -->
+                <div id="tab-home" class="tab-content space-y-4 animate-fade-in">
+                    <!-- Hero Card (#1B263B) -->
+                    <section class="rounded-[22px] bg-ousl-navy text-white p-5 shadow-md">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold tracking-wider uppercase text-ousl-goldLight mb-3">
+                            <span id="hero-pill-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span id="hero-pill-text">L3–L5 · 42 MODULES</span>
+                        </div>
+                        <h1 class="font-serif text-[25px] leading-[1.18] font-semibold mb-1.5">
+                            Welcome, <span id="hero-user-name" class="italic text-ousl-goldLight">Sadharuwan</span>
+                        </h1>
+                        <p class="text-[12.5px] text-slate-300 mb-3.5">
+                            Track received course modules, Level 5 stock, and Semester 1/2 access.
+                        </p>
+
+                        <!-- Level 5 Semester Progress -->
+                        <div class="rounded-xl bg-white/10 border border-white/15 p-3 mb-3.5 space-y-2">
+                            <div class="flex items-center justify-between gap-2 text-[11px]">
+                                <span id="sem-progress-label" class="font-semibold text-ousl-goldLight">L5 Sem 1 Active: 5 / 5 Subjects</span>
+                                <span id="sem2-lock-pill" class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-semibold">Sem 2 Locked</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+                                <div id="sem-progress-bar" class="h-full rounded-full bg-ousl-gold transition-all duration-300" style="width: 50%;"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button id="sem-filter-sem1" type="button" onclick="setSemesterFocus('sem1')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-ousl-gold text-[#1A1815] transition">
+                                    Sem 1 (5 Active)
+                                </button>
+                                <button id="sem-filter-sem2" type="button" onclick="setSemesterFocus('sem2')" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-white/10 hover:bg-white/15 text-slate-200 transition flex items-center justify-center gap-1">
+                                    <span id="sem2-tab-icon">🔒</span>
+                                    <span>Sem 2 (Locked)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Stats -->
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="applyFilter('Received')" class="rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 px-2 py-2.5 text-center transition">
+                                <div id="stat-received" class="text-lg font-bold text-emerald-300 leading-tight">25</div>
+                                <div class="text-[11px] text-slate-300 mt-0.5">Received</div>
+                            </button>
+                            <button onclick="applyFilter('All')" class="rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 px-2 py-2.5 text-center transition">
+                                <div id="stat-total" class="text-lg font-bold text-white leading-tight">42</div>
+                                <div class="text-[11px] text-slate-300 mt-0.5">Total</div>
+                            </button>
+                            <button onclick="applyFilter('Pending')" class="rounded-xl bg-white/10 hover:bg-white/15 border border-amber-400/40 px-2 py-2.5 text-center transition">
+                                <div id="stat-pending" class="text-lg font-bold text-amber-300 leading-tight">2</div>
+                                <div class="text-[11px] text-amber-200 mt-0.5">Pending</div>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Live Search -->
+                    <div class="relative">
+                        <svg class="w-[18px] h-[18px] text-[#7A746C] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                        </svg>
+                        <input type="text" id="search-input" placeholder="Search code (e.g., COU4303, COU5300) or title..." class="w-full h-11 pl-10 pr-4 rounded-xl bg-white dark:bg-slate-800 border border-ousl-border dark:border-slate-700 text-[13px] placeholder-[#8E877E] dark:text-white focus:outline-none focus:ring-2 focus:ring-ousl-gold/50 transition shadow-sm">
+                    </div>
+
+                    <!-- Filter Chips -->
+                    <div id="filter-chips-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+                    <!-- Catalog Card -->
+                    <section class="rounded-[20px] bg-white dark:bg-slate-800 border border-ousl-border dark:border-slate-700 p-4 shadow-sm space-y-3.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h2 class="font-serif text-[20px] leading-tight font-semibold text-[#1E242B] dark:text-white">Resource Books</h2>
+                                <p class="text-[12px] text-[#5E656E] dark:text-slate-400 mt-1">L3 (15), L4 (12) &amp; L5 (15: Sem 1 active, Sem 2 locked).</p>
+                            </div>
+                            <span id="filtered-count-badge" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F4EFE6] dark:bg-ousl-gold/20 text-[#7A5A1E] dark:text-ousl-goldLight text-[11px] font-semibold">42 modules</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 p-1 rounded-xl bg-[#F2EFE9] dark:bg-slate-900">
+                            <button id="view-carousel-btn" class="flex items-center justify-center gap-1.5 py-2 rounded-lg text-[13px] font-medium text-[#5E656E] dark:text-slate-400 transition">Carousel</button>
+                            <button id="view-list-btn" class="flex items-center justify-center gap-1.5 py-2 rounded-lg text-[13px] font-semibold bg-ousl-gold text-[#1A1815] shadow-sm transition">List</button>
+                        </div>
+
+                        <div id="books-container" class="space-y-3"></div>
+                    </section>
+                </div>
+
+                <!-- TAB 2: MY BOOKS -->
+                <div id="tab-books" class="tab-content hidden space-y-4 animate-fade-in">
+                    <div class="rounded-[20px] bg-white dark:bg-slate-800 border border-ousl-border dark:border-slate-700 p-4 shadow-sm">
+                        <div class="flex items-center justify-between mb-1">
+                            <h2 class="font-serif text-[22px] font-semibold dark:text-white">My Books</h2>
+                            <span id="my-books-summary" class="px-2.5 py-0.5 rounded-full bg-[#E8F6EE] text-[#1F7A4C] text-[11px] font-semibold">25 / 42</span>
+                        </div>
+                        <p class="text-[12.5px] text-[#5E656E] dark:text-slate-400 mb-4">Toggle status or cycle Level 5 stock.</p>
+                        <div id="my-books-container" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: PENDING -->
+                <div id="tab-pending" class="tab-content hidden space-y-4 animate-fade-in">
+                    <div class="rounded-[20px] bg-white dark:bg-slate-800 border border-ousl-border dark:border-slate-700 p-4 shadow-sm">
+                        <div class="flex items-center justify-between mb-1">
+                            <h2 class="font-serif text-[22px] font-semibold dark:text-white">Pending &amp; Alerts</h2>
+                            <span id="pending-tab-badge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11.5px] font-semibold">0 alerts</span>
+                        </div>
+                        <p class="text-[12.5px] text-[#5E656E] dark:text-slate-400 mb-4">Pending Level 4 books and Level 5 Low/Out of Stock modules.</p>
+                        <div id="pending-container" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: PROFILE -->
+                <div id="tab-profile" class="tab-content hidden space-y-4 animate-fade-in">
+                    <div class="rounded-[20px] bg-white dark:bg-slate-800 border border-ousl-border dark:border-slate-700 p-5 shadow-sm">
+                        <div class="flex items-center gap-4 mb-5">
+                            <div id="profile-avatar" class="w-16 h-16 rounded-full bg-ousl-navyDeep text-white font-serif text-2xl flex items-center justify-center shadow">S</div>
+                            <div>
+                                <h2 id="profile-name" class="font-serif text-xl font-semibold dark:text-white">Sadharuwan</h2>
+                                <p class="text-[13px] text-[#5E656E] dark:text-slate-400">ID: <strong id="profile-id" class="text-[#1E242B] dark:text-slate-200">S24013123</strong></p>
+                                <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#F4EFE6] dark:bg-ousl-gold/20 text-[#7A5A1E] dark:text-ousl-goldLight text-[11px] font-semibold">BSc IT · L3–L5</span>
+                            </div>
+                        </div>
+                        <div class="divide-y divide-ousl-border dark:divide-slate-700 text-[13px]">
+                            <div class="py-3 flex justify-between"><span class="text-[#5E656E] dark:text-slate-400">Centre</span><span class="font-medium dark:text-white">Colombo (Nawala)</span></div>
+                            <div class="py-3 flex justify-between"><span class="text-[#5E656E] dark:text-slate-400">Medium</span><span class="font-medium dark:text-white">English</span></div>
+                            <div class="py-3 flex justify-between"><span class="text-[#5E656E] dark:text-slate-400">Pending (L3/L4)</span><span id="profile-pending-count" class="font-semibold text-amber-600 dark:text-amber-400">2</span></div>
+                        </div>
+                        <button id="sign-out-btn" class="w-full mt-6 h-11 rounded-xl bg-ousl-maroonBtn hover:bg-[#730D0B] text-white font-semibold text-sm transition">Sign Out</button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Bottom Navigation -->
+            <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] h-[64px] bg-white dark:bg-slate-900 border-t border-ousl-border dark:border-slate-800 grid grid-cols-4 z-30">
+                <button onclick="switchTab('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-ousl-goldDark dark:text-ousl-goldLight font-semibold">
+                    <span class="text-[11px]">Home</span>
+                </button>
+                <button onclick="switchTab('books')" data-nav="books" class="nav-btn flex flex-col items-center justify-center gap-1 text-[#6E6560] dark:text-slate-400">
+                    <span class="text-[11px]">My Books</span>
+                </button>
+                <button onclick="switchTab('pending')" data-nav="pending" class="nav-btn relative flex flex-col items-center justify-center gap-1 text-[#6E6560] dark:text-slate-400">
+                    <span class="text-[11px]">Pending</span>
+                    <span id="nav-pending-dot" class="hidden absolute top-2 right-[26%] w-2 h-2 rounded-full bg-amber-500"></span>
+                </button>
+                <button onclick="switchTab('profile')" data-nav="profile" class="nav-btn flex flex-col items-center justify-center gap-1 text-[#6E6560] dark:text-slate-400">
+                    <span class="text-[11px]">Profile</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Slide-out Drawer -->
+        <div id="nav-drawer" class="hidden fixed inset-0 z-50 bg-black/50">
+            <div class="w-72 h-full bg-white dark:bg-slate-900 shadow-2xl p-5 flex flex-col justify-between animate-slide-right">
+                <div>
+                    <div class="flex items-center justify-between pb-4 border-b border-ousl-border dark:border-slate-800">
+                        <span class="font-serif font-semibold text-lg dark:text-white">MyOUSL Books</span>
+                        <button id="close-drawer-btn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close menu">✕</button>
+                    </div>
+                    <div class="mt-4 space-y-1">
+                        <button onclick="drawerNav('home')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-ousl-cream dark:hover:bg-slate-800 font-medium text-sm">Home</button>
+                        <button onclick="drawerNav('books')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-ousl-cream dark:hover:bg-slate-800 font-medium text-sm">My Books</button>
+                        <button onclick="drawerNav('pending')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-ousl-cream dark:hover:bg-slate-800 font-medium text-sm flex items-center justify-between">
+                            <span>Pending &amp; Alerts</span>
+                            <span id="drawer-pending-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">0</span>
+                        </button>
+                        <button onclick="drawerNav('profile')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-ousl-cream dark:hover:bg-slate-800 font-medium text-sm">Profile</button>
+                    </div>
+                </div>
+                <button onclick="revokeAccess(); closeDrawer();" class="w-full h-10 rounded-xl bg-ousl-maroonBtn text-white text-sm font-semibold">Sign Out</button>
+            </div>
+        </div>
+
+        <!-- Book Details / Request Modal -->
+        <div id="book-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end justify-center">
+            <div class="w-full max-w-[390px] bg-white dark:bg-slate-800 rounded-t-[24px] p-5 space-y-4 animate-slide-up shadow-2xl">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                            <span id="modal-code" class="px-2 py-0.5 rounded-md bg-ousl-cream dark:bg-slate-700 text-[12px] font-bold"></span>
+                            <span id="modal-level-pill" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-[11px] font-semibold"></span>
+                            <span id="modal-status" class="px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold"></span>
+                        </div>
+                        <h3 id="modal-title" class="font-serif text-xl font-semibold dark:text-white"></h3>
+                    </div>
+                    <button onclick="closeBookModal()" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-700" aria-label="Close modal">✕</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[12.5px] bg-ousl-cream dark:bg-slate-900 p-3 rounded-xl border border-ousl-border dark:border-slate-700">
+                    <div><span class="text-[#7A746C] block">Category</span><strong id="modal-category" class="dark:text-white"></strong></div>
+                    <div><span class="text-[#7A746C] block">Credits &amp; Type</span><strong id="modal-meta" class="dark:text-white"></strong></div>
+                </div>
+                <div>
+                    <label for="pickup-centre" class="block text-[12px] font-semibold uppercase tracking-wide text-[#5E656E] dark:text-slate-400 mb-1.5">Regional Centre Pickup</label>
+                    <select id="pickup-centre" class="w-full h-11 px-3 rounded-xl bg-white dark:bg-slate-900 border border-ousl-border dark:border-slate-700 text-sm dark:text-white">
+                        <option value="Colombo (Nawala)">Colombo Regional Centre (Nawala)</option>
+                        <option value="Kandy (Polgolla)">Kandy Regional Centre (Polgolla)</option>
+                        <option value="Matara">Matara Regional Centre</option>
+                        <option value="Gampaha">Gampaha Regional Centre</option>
+                    </select>
+                </div>
+                <button id="modal-action-btn" class="w-full h-12 rounded-xl bg-ousl-navyDeep hover:bg-ousl-navy text-white font-semibold text-sm transition"></button>
+            </div>
+        </div>
+
+        <!-- Semester 2 Lock Modal -->
+        <div id="lock-modal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end justify-center">
+            <div class="w-full max-w-[390px] bg-white dark:bg-slate-800 rounded-t-[24px] p-5 space-y-4 animate-slide-up shadow-2xl">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span id="lock-modal-code" class="text-[11.5px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300"></span>
+                        <h3 id="lock-modal-title" class="font-serif text-lg font-semibold dark:text-white"></h3>
+                    </div>
+                    <button onclick="closeLockModal()" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-700" aria-label="Close lock modal">✕</button>
+                </div>
+                <div class="rounded-xl bg-ousl-cream dark:bg-slate-900 border border-ousl-border dark:border-slate-700 p-3.5 text-[12.5px] space-y-1.5">
+                    <p class="font-semibold text-[#1E242B] dark:text-white">Semester Progression Prerequisite</p>
+                    <p class="text-[#5E656E] dark:text-slate-400">Unlocks after completing Semester 1 (5 subjects): <strong>ADU5330, ITU5300, ITU5301, COU5300, ITU5307</strong>.</p>
+                </div>
+                <button id="demo-unlock-btn" type="button" onclick="toggleSem2DemoUnlock()" class="w-full h-11 rounded-xl bg-ousl-gold hover:bg-ousl-goldDark text-[#1A1815] font-semibold text-sm transition">Preview Unlock (Interview Demo)</button>
+                <button type="button" onclick="closeLockModal()" class="w-full h-10 rounded-xl border border-ousl-border dark:border-slate-600 text-xs font-semibold">Keep Locked &amp; Close</button>
+            </div>
+        </div>
+
+        <!-- Floating Help Desk FAB -->
+        <button id="chat-fab" class="fixed bottom-20 right-4 sm:right-[calc(50%-195px+16px)] z-30 w-14 h-14 rounded-full bg-ousl-teal hover:bg-[#228467] text-white shadow-lg flex items-center justify-center transition" aria-label="Library Help Desk">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/>
+            </svg>
+        </button>
+
+        <!-- Help Desk Chat Modal -->
+        <div id="chat-modal" class="hidden fixed bottom-36 right-4 sm:right-[calc(50%-195px+16px)] z-40 w-[300px] bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-ousl-border dark:border-slate-700 overflow-hidden animate-fade-in">
+            <div class="bg-ousl-teal px-4 py-3 text-white flex items-center justify-between">
+                <div>
+                    <h4 class="font-semibold text-sm">OUSL Library Help Desk</h4>
+                    <p class="text-[11px] text-white/80">Online · Automated Assistant</p>
+                </div>
+                <button id="close-chat-btn" class="p-1 hover:bg-white/20 rounded-full" aria-label="Close chat">✕</button>
+            </div>
+            <div id="chat-messages" class="p-3 h-44 overflow-y-auto space-y-2 text-[12.5px]">
+                <div class="bg-slate-100 dark:bg-slate-700 rounded-xl rounded-tl-none px-3 py-2 max-w-[88%]">
+                    Ayubowan! Ask about COU4303/COU4306 pending books, Level 5 stock, or pickups.
+                </div>
+            </div>
+            <form id="chat-form" class="p-2 border-t border-ousl-border dark:border-slate-700 flex gap-1.5">
+                <input id="chat-input" type="text" placeholder="Ask a question..." class="flex-1 h-9 px-3 rounded-lg bg-ousl-cream dark:bg-slate-900 text-xs focus:outline-none">
+                <button type="submit" class="px-3 h-9 rounded-lg bg-ousl-teal text-white text-xs font-semibold">Send</button>
+            </form>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-ousl-navyDeep text-white text-xs font-medium shadow-xl border border-ousl-gold/40">
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <script>
+        // Safe sessionStorage helpers (cleared when the tab is closed)
+        function safeGetStorage(key) {
+            try { return window.sessionStorage.getItem(key); } catch (e) { return null; }
+        }
+        function safeSetStorage(key, value) {
+            try { window.sessionStorage.setItem(key, value); } catch (e) { /* ignore */ }
+        }
+        function safeRemoveStorage(key) {
+            try { window.sessionStorage.removeItem(key); } catch (e) { /* ignore */ }
+        }
+
+        const SESSION_KEY = 'myousl_books_session_v3';
+        const USERS = [
+            { username: 'S24013123', password: '124682005', name: 'Sadharuwan', initial: 'S' },
+            { username: 'S24013246', password: '724682892', name: 'Kalana Indusara', initial: 'K' }
+        ];
+
+        // 42 Modules: Level 3 (15), Level 4 (12), Level 5 (15)
+        const booksData = [
+            // Level 3 (15 - all Received)
+            { id: 'ADE3430', title: 'Foundational Mathematics', level: 'Level 3', category: 'Math & Foundational', group: 'MATH', status: 'Received' },
+            { id: 'ADU3330', title: 'Discrete Mathematics I', level: 'Level 3', category: 'Math & Foundational', group: 'MATH', status: 'Received' },
+            { id: 'COE3200', title: 'Communication Skills for Computing', level: 'Level 3', category: 'English & Comm', group: 'ENG', status: 'Received' },
+            { id: 'COU3202', title: 'System Analysis and Design', level: 'Level 3', category: 'Computing', group: 'COU', status: 'Received' },
+            { id: 'COU3300', title: 'Computer Organization and Communication', level: 'Level 3', category: 'Computing', group: 'COU', status: 'Received' },
+            { id: 'COU3301', title: 'Database Management Systems', level: 'Level 3', category: 'Computing', group: 'COU', status: 'Received' },
+            { id: 'COU3303', title: 'Software Engineering', level: 'Level 3', category: 'Computing', group: 'COU', status: 'Received' },
+            { id: 'COU3304', title: 'Fundamentals of Programming', level: 'Level 3', category: 'Computing', group: 'COU', status: 'Received' },
+            { id: 'COU3305', title: 'Computer Security Concepts', level: 'Level 3', category: 'Computing', group: 'COU', status: 'Received' },
+            { id: 'COU3306', title: 'Data Structures and Algorithms', level: 'Level 3', category: 'Computing', group: 'COU', status: 'Received' },
+            { id: 'FDE3030', title: 'Empowering for Independent Learning (EfiL)', level: 'Level 3', category: 'Math & Foundational', group: 'MATH', status: 'Received' },
+            { id: 'ISU3201', title: 'IT Organization', level: 'Level 3', category: 'IT & Info Systems', group: 'IT', status: 'Received' },
+            { id: 'ISU3300', title: 'Fundamentals of Information Systems', level: 'Level 3', category: 'IT & Info Systems', group: 'IT', status: 'Received' },
+            { id: 'ITU3201', title: 'Web Development', level: 'Level 3', category: 'IT & Info Systems', group: 'IT', status: 'Received' },
+            { id: 'LTE34FE', title: 'English for Academic Purposes (EAP)-Elementary', level: 'Level 3', category: 'English & Comm', group: 'ENG', status: 'Received' },
+
+            // Level 4 (12 - COU4303 & COU4306 Pending)
+            { id: 'ADU4230', title: 'Discrete Mathematics II', level: 'Level 4', category: 'Math & Foundational', group: 'MATH', status: 'Received' },
+            { id: 'ADU4231', title: 'Probability and Statistics', level: 'Level 4', category: 'Math & Foundational', group: 'MATH', status: 'Received' },
+            { id: 'COU4201', title: 'Knowledge Representation and Logic Programming', level: 'Level 4', category: 'Computing', group: 'COU', status: 'Received' },
+            { id: 'COU4300', title: 'Object Oriented Programming', level: 'Level 4', category: 'Computing', group: 'COU', status: 'Received' },
+            { id: 'COU4302', title: 'Operating Systems', level: 'Level 4', category: 'Computing', group: 'COU', status: 'Received' },
+            { id: 'COU4303', title: 'Artificial Intelligence', level: 'Level 4', category: 'Computing', group: 'COU', status: 'Pending' },
+            { id: 'COU4304', title: 'Computer Architecture', level: 'Level 4', category: 'Computing', group: 'COU', status: 'Received' },
+            { id: 'COU4305', title: 'Computer Networks', level: 'Level 4', category: 'Computing', group: 'COU', status: 'Received' },
+            { id: 'COU4306', title: 'Cryptography', level: 'Level 4', category: 'Computing', group: 'COU', status: 'Pending' },
+            { id: 'ISU4200', title: 'Professional Practices and Ethics', level: 'Level 4', category: 'IT & Info Systems', group: 'IT', status: 'Received' },
+            { id: 'ITU4200', title: 'Software Validation and Assurance', level: 'Level 4', category: 'IT & Info Systems', group: 'IT', status: 'Received' },
+            { id: 'ITU4202', title: 'User Experience Design', level: 'Level 4', category: 'IT & Info Systems', group: 'IT', status: 'Received' },
+
+            // Level 5 (15 - 3 credits each; Semester 1: 5 active, Semester 2: locked by default)
+            { id: 'ADU5330', title: 'Inferential Techniques and Statistical Modeling', level: 'Level 5', semester: 'Semester 1', credits: 3, courseType: 'Compulsory', category: 'Math & Foundational', group: 'MATH', status: 'In Stock' },
+            { id: 'ITU5300', title: 'Human-Computer Interaction', level: 'Level 5', semester: 'Semester 1', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'In Stock' },
+            { id: 'ITU5301', title: 'Software Quality Assurance', level: 'Level 5', semester: 'Semester 1', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'In Stock' },
+            { id: 'COU5300', title: 'Artificial Neural Networks', level: 'Level 5', semester: 'Semester 1', credits: 3, courseType: 'Optional', category: 'Computing', group: 'COU', status: 'Low Stock' },
+            { id: 'ITU5307', title: 'Cybersecurity', level: 'Level 5', semester: 'Semester 1', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'Low Stock' },
+            { id: 'ITU5302', title: 'Data Scalability and Analytics', level: 'Level 5', semester: 'Semester 2', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'Low Stock' },
+            { id: 'ITU5303', title: 'Multimedia Design & Technology', level: 'Level 5', semester: 'Semester 2', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'In Stock' },
+            { id: 'ITU5305', title: 'Enterprise Application Development', level: 'Level 5', semester: 'Semester 2', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'Low Stock' },
+            { id: 'ISU5300', title: 'Management Information Systems', level: 'Level 5', semester: 'Semester 2', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'In Stock' },
+            { id: 'ITU5304', title: 'Wireless and Cellular Networks', level: 'Level 5', semester: 'Semester 2', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'Out of Stock' },
+            { id: 'ITU5308', title: 'Web Technologies', level: 'Level 5', semester: 'Semester 2', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'In Stock' },
+            { id: 'ISU5301', title: 'Industry Sustainability and Law', level: 'Level 5', semester: 'Semester 2', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'In Stock' },
+            { id: 'COU5301', title: 'Cloud Computing', level: 'Level 5', semester: 'Semester 2', credits: 3, courseType: 'Optional', category: 'Computing', group: 'COU', status: 'Out of Stock' },
+            { id: 'ITU5306', title: 'Internet of Things', level: 'Level 5', semester: 'Semester 2', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'Low Stock' },
+            { id: 'ITU5309', title: 'Virtual Systems and Services', level: 'Level 5', semester: 'Semester 2', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'In Stock' }
+        ];
+
+        let activeFilter = 'All';
+        let viewMode = 'list';
+        let searchQuery = '';
+        let selectedBookId = null;
+        let sem2DemoUnlocked = false;
+
+        function isBookLocked(b) {
+            return b.level === 'Level 5' && b.semester === 'Semester 2' && !sem2DemoUnlocked;
+        }
+
+        function getStatusClasses(status) {
+            if (status === 'Received' || status === 'In Stock') return 'bg-[#E8F6EE] text-[#1F7A4C] dark:bg-emerald-900/40 dark:text-emerald-300';
+            if (status === 'Out of Stock') return 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+            return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+        }
+
+        function toggleBookStatus(id) {
+            const b = booksData.find(x => x.id === id);
+            if (!b) return;
+            b.status = b.status === 'Received' ? 'Pending' : 'Received';
+            refreshAll();
+            showToast(`${b.id} marked as ${b.status}.`);
+        }
+
+        function cycleStatus(id) {
+            const b = booksData.find(x => x.id === id);
+            if (!b) return;
+            const order = ['In Stock', 'Low Stock', 'Out of Stock'];
+            b.status = order[(order.indexOf(b.status) + 1) % order.length];
+            refreshAll();
+            showToast(`${b.id} stock updated to ${b.status}.`);
+        }
+
+        function setSemesterFocus(mode) {
+            activeFilter = mode === 'sem1' ? 'L5 Sem 1' : 'L5 Sem 2';
+            renderFilterChips();
+            renderBooks();
+            updateSemesterUI();
+        }
+
+        function updateSemesterUI() {
+            document.getElementById('sem-progress-bar').style.width = sem2DemoUnlocked ? '100%' : '50%';
+            const pill = document.getElementById('sem2-lock-pill');
+            const tabIcon = document.getElementById('sem2-tab-icon');
+            const sem1Btn = document.getElementById('sem-filter-sem1');
+            const sem2Btn = document.getElementById('sem-filter-sem2');
+
+            if (sem2DemoUnlocked) {
+                pill.textContent = 'Sem 2 Unlocked (Demo)';
+                if (tabIcon) tabIcon.textContent = '🔓';
+                sem2Btn.innerHTML = '<span>🔓</span><span>Sem 2 (10 Open)</span>';
+            } else {
+                pill.textContent = 'Sem 2 Locked';
+                if (tabIcon) tabIcon.textContent = '🔒';
+                sem2Btn.innerHTML = '<span>🔒</span><span>Sem 2 (Locked)</span>';
+            }
+
+            sem1Btn.className = activeFilter === 'L5 Sem 1'
+                ? 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-ousl-gold text-[#1A1815] transition'
+                : 'py-1.5 px-2 rounded-lg text-[11px] font-medium bg-white/10 hover:bg-white/15 text-slate-200 transition';
+            sem2Btn.className = activeFilter === 'L5 Sem 2'
+                ? 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-ousl-gold text-[#1A1815] transition flex items-center justify-center gap-1'
+                : 'py-1.5 px-2 rounded-lg text-[11px] font-medium bg-white/10 hover:bg-white/15 text-slate-200 transition flex items-center justify-center gap-1';
+        }
+
+        function updateStatsAndBadges() {
+            const received = booksData.filter(b => b.status === 'Received').length;
+            const pending = booksData.filter(b => b.status === 'Pending').length;
+            const lowStock = booksData.filter(b => b.status === 'Low Stock').length;
+            const outOfStock = booksData.filter(b => b.status === 'Out of Stock').length;
+            const alerts = pending + lowStock + outOfStock;
+
+            document.getElementById('stat-received').textContent = received;
+            document.getElementById('stat-total').textContent = booksData.length;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('hero-pill-text').textContent = `L3–L5 · ${lowStock} LOW · ${outOfStock} OUT`;
+            document.getElementById('hero-pill-dot').className = outOfStock > 0
+                ? 'w-1.5 h-1.5 rounded-full bg-rose-400'
+                : 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+
+            const badge = document.getElementById('notif-badge');
+            badge.textContent = alerts;
+            badge.classList.toggle('hidden', alerts === 0);
+            document.getElementById('drawer-pending-badge').textContent = alerts;
+            document.getElementById('pending-tab-badge').textContent = `${alerts} alerts`;
+            document.getElementById('nav-pending-dot').classList.toggle('hidden', alerts === 0);
+            document.getElementById('my-books-summary').textContent = `${received} received`;
+            document.getElementById('profile-pending-count').textContent = `${pending} (${lowStock} low, ${outOfStock} out)`;
+        }
+
+        function renderFilterChips() {
+            const chips = [
+                { key: 'All', label: `All (${booksData.length})` },
+                { key: 'Level 3', label: 'Level 3 (15)' },
+                { key: 'Level 4', label: 'Level 4 (12)' },
+                { key: 'Level 5', label: 'Level 5 (15)' },
+                { key: 'L5 Sem 1', label: 'L5 Sem 1 (5)' },
+                { key: 'L5 Sem 2', label: sem2DemoUnlocked ? '🔓 L5 Sem 2 (10)' : '🔒 L5 Sem 2 (10)' },
+                { key: 'Received', label: 'Received' },
+                { key: 'Pending', label: 'Pending' },
+                { key: 'In Stock', label: 'In Stock' },
+                { key: 'Low Stock', label: 'Low Stock' },
+                { key: 'Out of Stock', label: 'Out of Stock' },
+                { key: 'COU', label: 'Computing' },
+                { key: 'IT', label: 'IT & IS' },
+                { key: 'MATH', label: 'Math' },
+                { key: 'ENG', label: 'English' }
+            ];
+            document.getElementById('filter-chips-bar').innerHTML = chips.map(c => `
+                <button onclick="applyFilter('${c.key}')" class="shrink-0 px-3 py-1.5 rounded-full text-[12px] font-medium border transition ${
+                    activeFilter === c.key
+                        ? 'bg-ousl-navyDeep text-white border-ousl-navyDeep'
+                        : 'bg-white dark:bg-slate-800 text-[#4A433E] dark:text-slate-300 border-ousl-border dark:border-slate-700'
+                }">${c.label}</button>
+            `).join('');
+        }
+
+        function applyFilter(key) {
+            activeFilter = key;
+            renderFilterChips();
+            renderBooks();
+            updateSemesterUI();
+        }
+
+        function renderBooks() {
+            const q = searchQuery.toLowerCase();
+            const list = booksData.filter(b => {
+                if (q && !b.id.toLowerCase().includes(q) && !b.title.toLowerCase().includes(q)) return false;
+                if (activeFilter === 'All') return true;
+                if (activeFilter === 'Level 3' || activeFilter === 'Level 4' || activeFilter === 'Level 5') return b.level === activeFilter;
+                if (activeFilter === 'L5 Sem 1') return b.level === 'Level 5' && b.semester === 'Semester 1';
+                if (activeFilter === 'L5 Sem 2') return b.level === 'Level 5' && b.semester === 'Semester 2';
+                if (['Received', 'Pending', 'In Stock', 'Low Stock', 'Out of Stock'].includes(activeFilter)) return b.status === activeFilter;
+                return b.group === activeFilter;
+            });
+
+            document.getElementById('filtered-count-badge').textContent = `${list.length} modules`;
+            const container = document.getElementById('books-container');
+            container.className = viewMode === 'carousel'
+                ? 'flex gap-3 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory'
+                : 'space-y-3';
+
+            if (!list.length) {
+                container.innerHTML = '<div class="text-center py-8 text-sm text-[#5E656E]">No matching modules.</div>';
+                return;
+            }
+
+            container.innerHTML = list.map(b => {
+                const locked = isBookLocked(b);
+                const w = viewMode === 'carousel' ? 'min-w-[260px] snap-start shrink-0' : 'w-full';
+                const meta = locked
+                    ? 'Unlocks after completing Semester 1 (5 subjects)'
+                    : b.credits
+                        ? `${b.level} · ${b.semester} · ${b.credits} cr · ${b.courseType}`
+                        : `${b.level} · ${b.category}`;
+
+                return `
+                    <article onclick="${locked ? `openLockModal('${b.id}')` : ''}" class="${w} relative overflow-hidden rounded-2xl bg-[#FAF9F6] dark:bg-slate-900/70 border border-ousl-border dark:border-slate-700 p-3.5 space-y-2.5 ${locked ? 'cursor-pointer' : ''}">
+                        <div class="${locked ? 'opacity-65' : ''}">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-ousl-border dark:border-slate-700 text-[11px] font-bold">${b.id}</span>
+                                    ${b.semester ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${b.semester === 'Semester 1' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${b.semester === 'Semester 1' ? 'Sem 1' : 'Sem 2'}</span>` : ''}
+                                </div>
+                                ${locked
+                                    ? '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 text-[10.5px] font-semibold">🔒 Locked</span>'
+                                    : `<span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${getStatusClasses(b.status)}">${b.status}</span>`
+                                }
+                            </div>
+                            <h3 class="font-semibold text-[14px] dark:text-white leading-snug">${b.title}</h3>
+                            <p class="text-[11.5px] ${locked ? 'text-amber-800 dark:text-amber-300 font-medium' : 'text-[#5E656E] dark:text-slate-400'} mt-1">${meta}</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 relative z-10">
+                            ${locked
+                                ? `<button type="button" disabled class="h-9 rounded-lg bg-slate-300 text-slate-600 text-[12px] font-semibold cursor-not-allowed">🔒 Locked</button>
+                                   <button type="button" onclick="event.stopPropagation(); openLockModal('${b.id}')" class="h-9 rounded-lg border border-amber-400 bg-amber-50 text-amber-900 text-[12px] font-semibold">Details</button>`
+                                : b.level === 'Level 5'
+                                    ? `<button onclick="openBookModal('${b.id}')" class="h-9 rounded-lg bg-ousl-navyDeep text-white text-[12px] font-semibold">${b.status === 'Out of Stock' ? 'Waitlist' : 'Reserve'}</button>
+                                       <button onclick="cycleStatus('${b.id}')" class="h-9 rounded-lg border border-ousl-border dark:border-slate-600 bg-white dark:bg-slate-800 text-[12px] font-semibold">Cycle Stock</button>`
+                                    : `<button onclick="openBookModal('${b.id}')" class="h-9 rounded-lg bg-ousl-navyDeep text-white text-[12px] font-semibold">${b.status === 'Pending' ? 'Request' : 'Details'}</button>
+                                       <button onclick="toggleBookStatus('${b.id}')" class="h-9 rounded-lg border border-ousl-border dark:border-slate-600 bg-white dark:bg-slate-800 text-[12px] font-semibold">${b.status === 'Pending' ? 'Mark Received' : 'Mark Pending'}</button>`
+                            }
+                        </div>
+                        ${locked ? '<div class="sem2-locked-overlay pointer-events-none absolute inset-0 rounded-2xl"></div>' : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderMyBooks() {
+            document.getElementById('my-books-container').innerHTML = booksData.map(b => `
+                <div class="rounded-xl bg-[#FAF9F6] dark:bg-slate-900/70 border border-ousl-border dark:border-slate-700 p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="text-[11px] font-bold text-ousl-goldDark dark:text-ousl-goldLight">${b.id}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${getStatusClasses(b.status)}">${b.status}</span>
+                        </div>
+                        <p class="text-[12.5px] font-semibold dark:text-white truncate">${b.title}</p>
+                    </div>
+                    <button onclick="${b.level === 'Level 5' ? `cycleStatus('${b.id}')` : `toggleBookStatus('${b.id}')`}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border bg-white dark:bg-slate-800 border-ousl-border dark:border-slate-600">
+                        ${b.level === 'Level 5' ? 'Cycle' : 'Toggle'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderPending() {
+            const alerts = booksData.filter(b => b.status === 'Pending' || b.status === 'Low Stock' || b.status === 'Out of Stock');
+            const container = document.getElementById('pending-container');
+            if (!alerts.length) {
+                container.innerHTML = '<div class="text-center py-8 text-sm text-emerald-700 font-medium">No pending books or alerts!</div>';
+                return;
+            }
+            container.innerHTML = alerts.map(b => `
+                <div class="rounded-2xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-3.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[12px] font-bold">${b.id} · ${b.level}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${getStatusClasses(b.status)}">${b.status}</span>
+                    </div>
+                    <h3 class="font-serif text-base font-semibold dark:text-white">${b.title}</h3>
+                    <button onclick="openBookModal('${b.id}')" class="w-full h-9 rounded-lg bg-ousl-navyDeep text-white text-xs font-semibold">Manage Request</button>
+                </div>
+            `).join('');
+        }
+
+        function refreshAll() {
+            updateSemesterUI();
+            updateStatsAndBadges();
+            renderFilterChips();
+            renderBooks();
+            renderMyBooks();
+            renderPending();
+        }
+
+        // Modals
+        function openBookModal(id) {
+            const b = booksData.find(x => x.id === id);
+            if (!b) return;
+            if (isBookLocked(b)) { openLockModal(id); return; }
+            selectedBookId = id;
+            document.getElementById('modal-code').textContent = b.id;
+            document.getElementById('modal-level-pill').textContent = b.level;
+            const st = document.getElementById('modal-status');
+            st.textContent = b.status;
+            st.className = `px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold ${getStatusClasses(b.status)}`;
+            document.getElementById('modal-title').textContent = b.title;
+            document.getElementById('modal-category').textContent = b.category;
+            document.getElementById('modal-meta').textContent = b.credits ? `${b.credits} Credits · ${b.courseType}` : 'Standard Module';
+            document.getElementById('modal-action-btn').textContent = b.level === 'Level 5'
+                ? (b.status === 'Out of Stock' ? 'Join Waitlist' : 'Confirm Reservation')
+                : (b.status === 'Pending' ? 'Confirm Request & Mark Received' : 'Mark as Pending');
+            document.getElementById('book-modal').classList.remove('hidden');
+        }
+        function closeBookModal() { document.getElementById('book-modal').classList.add('hidden'); selectedBookId = null; }
+        document.getElementById('modal-action-btn').addEventListener('click', () => {
+            if (!selectedBookId) return;
+            const b = booksData.find(x => x.id === selectedBookId);
+            const centre = document.getElementById('pickup-centre').value;
+            if (b.level === 'Level 5') {
+                b.status = b.status === 'Out of Stock' ? 'Low Stock' : 'In Stock';
+                showToast(`Updated ${b.id} (${centre}).`);
+            } else {
+                b.status = b.status === 'Pending' ? 'Received' : 'Pending';
+                showToast(`${b.id} marked ${b.status}.`);
+            }
+            closeBookModal();
+            refreshAll();
+        });
+        document.getElementById('book-modal').addEventListener('click', e => { if (e.target.id === 'book-modal') closeBookModal(); });
+
+        function openLockModal(id) {
+            const b = booksData.find(x => x.id === id);
+            if (!b) return;
+            document.getElementById('lock-modal-code').textContent = `${b.id} · ${b.level} ${b.semester || ''}`;
+            document.getElementById('lock-modal-title').textContent = b.title;
+            document.getElementById('demo-unlock-btn').textContent = sem2DemoUnlocked ? 'Lock Semester 2 Again' : 'Preview Unlock (Interview Demo)';
+            document.getElementById('lock-modal').classList.remove('hidden');
+        }
+        function closeLockModal() { document.getElementById('lock-modal').classList.add('hidden'); }
+        function toggleSem2DemoUnlock() {
+            sem2DemoUnlocked = !sem2DemoUnlocked;
+            closeLockModal();
+            refreshAll();
+            showToast(sem2DemoUnlocked ? 'Sem 2 unlocked (demo).' : 'Sem 2 locked.');
+        }
+        document.getElementById('lock-modal').addEventListener('click', e => { if (e.target.id === 'lock-modal') closeLockModal(); });
+
+        // Navigation & Drawer
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = btn.dataset.nav === tab
+                    ? 'nav-btn relative flex flex-col items-center justify-center gap-1 text-ousl-goldDark dark:text-ousl-goldLight font-semibold'
+                    : 'nav-btn relative flex flex-col items-center justify-center gap-1 text-[#6E6560] dark:text-slate-400';
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        const drawer = document.getElementById('nav-drawer');
+        function closeDrawer() { drawer.classList.add('hidden'); }
+        function drawerNav(tab) { switchTab(tab); closeDrawer(); }
+        document.getElementById('menu-btn').addEventListener('click', () => drawer.classList.remove('hidden'));
+        document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+        drawer.addEventListener('click', e => { if (e.target === drawer) closeDrawer(); });
+
+        // Carousel / List
+        const cBtn = document.getElementById('view-carousel-btn');
+        const lBtn = document.getElementById('view-list-btn');
+        cBtn.addEventListener('click', () => {
+            viewMode = 'carousel';
+            cBtn.className = 'flex items-center justify-center gap-1.5 py-2 rounded-lg text-[13px] font-semibold bg-ousl-gold text-[#1A1815] shadow-sm transition';
+            lBtn.className = 'flex items-center justify-center gap-1.5 py-2 rounded-lg text-[13px] font-medium text-[#5E656E] dark:text-slate-400 transition';
+            renderBooks();
+        });
+        lBtn.addEventListener('click', () => {
+            viewMode = 'list';
+            lBtn.className = 'flex items-center justify-center gap-1.5 py-2 rounded-lg text-[13px] font-semibold bg-ousl-gold text-[#1A1815] shadow-sm transition';
+            cBtn.className = 'flex items-center justify-center gap-1.5 py-2 rounded-lg text-[13px] font-medium text-[#5E656E] dark:text-slate-400 transition';
+            renderBooks();
+        });
+
+        document.getElementById('search-input').addEventListener('input', e => { searchQuery = e.target.value; renderBooks(); });
+        document.getElementById('dark-mode-toggle').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+
+        // Auth Gate
+        const loginCard = document.getElementById('login-card');
+        const loginError = document.getElementById('login-error');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const chatModal = document.getElementById('chat-modal');
+
+        // Switch screens from JS, so login works even if styles.css does not load
+        function setAuthView(loggedIn) {
+            document.getElementById('login-view').style.display = loggedIn ? 'none' : '';
+            document.getElementById('portal-shell').style.display = loggedIn ? 'flex' : 'none';
+            document.getElementById('chat-fab').style.display = loggedIn ? '' : 'none';
+        }
+
+        function grantAccess(user, welcome = false) {
+            document.getElementById('header-avatar').textContent = user.initial;
+            document.getElementById('hero-user-name').textContent = user.name;
+            document.getElementById('profile-avatar').textContent = user.initial;
+            document.getElementById('profile-name').textContent = user.name;
+            document.getElementById('profile-id').textContent = user.username;
+            document.body.classList.remove('auth-logged-out');
+            document.body.classList.add('auth-authenticated');
+            setAuthView(true);
+            loginError.classList.add('hidden');
+            switchTab('home');
+            refreshAll();
+            if (welcome) showToast(`Welcome back, ${user.name}!`);
+        }
+
+        function revokeAccess() {
+            safeRemoveStorage(SESSION_KEY);
+            chatModal.classList.add('hidden');
+            closeBookModal();
+            closeLockModal();
+            closeDrawer();
+            document.body.classList.remove('auth-authenticated');
+            document.body.classList.add('auth-logged-out');
+            setAuthView(false);
+            usernameInput.value = '';
+            passwordInput.value = '';
+            showToast('Signed out.');
+        }
+
+        try { window.localStorage.removeItem(SESSION_KEY); } catch (e) { /* remove old saved login */ }
+        const savedSession = safeGetStorage(SESSION_KEY);
+        const initialUser = savedSession ? USERS.find(u => u.username.toLowerCase() === savedSession.toLowerCase()) : null;
+        if (initialUser) {
+            grantAccess(initialUser, false);
+        } else {
+            document.body.classList.remove('auth-authenticated');
+            document.body.classList.add('auth-logged-out');
+            setAuthView(false);
+        }
+
+        document.getElementById('sign-out-btn').addEventListener('click', revokeAccess);
+        document.getElementById('toggle-password').addEventListener('click', () => {
+            passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+        });
+
+        document.getElementById('login-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const u = usernameInput.value.trim().toLowerCase();
+            const p = passwordInput.value.trim();
+            const match = USERS.find(x => x.username.toLowerCase() === u && x.password === p);
+            if (match) {
+                safeSetStorage(SESSION_KEY, match.username);
+                grantAccess(match, true);
+            } else {
+                loginError.classList.remove('hidden');
+                loginCard.classList.remove('animate-shake');
+                void loginCard.offsetWidth;
+                loginCard.classList.add('animate-shake');
+            }
+        });
+
+        // i18n
+        const i18n = {
+            en: { h: 'Sign in', ul: 'Username', pl: 'Password', f: 'Forgot password?', s: 'Sign in', err: 'Invalid Student ID or password. Please try again.' },
+            si: { h: 'ඇතුල් වන්න', ul: 'ශිෂ්‍ය අංකය', pl: 'මුරපදය', f: 'මුරපදය අමතකද?', s: 'ඇතුල් වන්න', err: 'වලංගු නොවන ශිෂ්‍ය අංකයක් හෝ මුරපදයකි.' },
+            ta: { h: 'உள்நுழைய', ul: 'மாணவர் எண்', pl: 'கடவுச்சொல்', f: 'கடவுச்சொல் மறந்துவிட்டதா?', s: 'உள்நுழைய', err: 'தவறான மாணவர் எண் அல்லது கடவுச்சொல்.' }
+        };
+        function selectLang(btn) {
+            const t = i18n[btn.dataset.lang || 'en'];
+            document.querySelectorAll('.lang-btn').forEach(b => b.className = 'lang-btn px-3 py-1 rounded-md hover:bg-[#EFECE6] dark:hover:bg-slate-800 transition');
+            btn.className = 'lang-btn px-3 py-1 rounded-md bg-[#EFECE6] dark:bg-slate-800 text-[#1E242B] dark:text-white font-medium';
+            document.getElementById('login-heading').textContent = t.h;
+            document.getElementById('label-username').textContent = t.ul;
+            document.getElementById('label-password').textContent = t.pl;
+            document.getElementById('forgot-pw-btn').textContent = t.f;
+            document.getElementById('login-submit-btn').textContent = t.s;
+            document.getElementById('login-error-text').textContent = t.err;
+        }
+
+        // Chat
+        document.getElementById('chat-fab').addEventListener('click', () => chatModal.classList.toggle('hidden'));
+        document.getElementById('close-chat-btn').addEventListener('click', () => chatModal.classList.add('hidden'));
+        document.getElementById('chat-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const msgs = document.getElementById('chat-messages');
+            msgs.innerHTML += `<div class="bg-ousl-navyDeep text-white rounded-xl rounded-tr-none px-3 py-2 max-w-[85%] ml-auto">${text}</div>`;
+            input.value = '';
+            const lower = text.toLowerCase();
+            let reply = 'Filter by Level 5, Low Stock, or Out of Stock to check live availability.';
+            if (lower.includes('ai') || lower.includes('crypto')) {
+                reply = 'COU4303 (Artificial Intelligence) and COU4306 (Cryptography) are Pending.';
+            } else if (lower.includes('stock') || lower.includes('l5')) {
+                reply = 'L5 Out of Stock: ITU5304, COU5301. Low Stock: COU5300, ITU5307, ITU5302, ITU5305, ITU5306.';
+            }
+            setTimeout(() => {
+                msgs.innerHTML += `<div class="bg-slate-100 dark:bg-slate-700 rounded-xl rounded-tl-none px-3 py-2 max-w-[88%]">${reply}</div>`;
+                msgs.scrollTop = msgs.scrollHeight;
+            }, 350);
+        });
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        refreshAll();
+    </script>
+</body>
+</html>
