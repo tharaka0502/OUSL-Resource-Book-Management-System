@@ -387,40 +387,49 @@ function renderAdminPanel() {
     if (!panel) {
         panel = document.createElement('div');
         panel.id = 'admin-panel';
-        panel.className = 'my-4 p-4 rounded-2xl border border-ousl-gold bg-white dark:bg-slate-800 dark:text-white space-y-3';
+        panel.className = 'w-full my-4 p-4 rounded-2xl border border-ousl-gold bg-white dark:bg-slate-800 dark:text-white space-y-3';
         const field = 'w-full h-10 px-3 rounded-lg border border-ousl-border bg-white dark:bg-slate-900 text-[13px]';
-        panel.innerHTML = `<div class="flex items-center justify-between">
+        panel.innerHTML = `<div class="flex items-center justify-between gap-2">
                 <h2 class="font-semibold text-[15px]">Admin panel</h2>
-                <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 font-semibold">Inventory</span>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 font-semibold">Inventory</span>
             </div>
-            <form id="admin-add-form" class="grid grid-cols-1 md:grid-cols-4 gap-2.5 items-center">
-                <input name="code" placeholder="Module code" class="${field}">
-                <input name="title" placeholder="Module title" class="${field} md:col-span-2">
-                <select name="level" class="${field}">
+            <form id="admin-add-form" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+                <input name="code" placeholder="Module code" class="${field} md:col-span-2">
+                <input name="title" placeholder="Module title" class="${field} md:col-span-5">
+                <select name="level" class="${field} md:col-span-3">
                     <option value="Level 3">Level 3</option>
                     <option value="Level 4">Level 4</option>
                     <option value="Level 5|Semester 1">Level 5 - Semester 1</option>
                     <option value="Level 5|Semester 2">Level 5 - Semester 2</option>
                 </select>
-                <button class="md:col-span-4 h-10 rounded-lg bg-ousl-navyDeep text-white text-[13px] font-semibold">Add module</button>
+                <button class="md:col-span-2 h-10 rounded-lg bg-ousl-navyDeep text-white text-[13px] font-semibold">Add module</button>
             </form>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button type="button" onclick="toggleSem2DemoUnlock()" class="h-10 rounded-lg border border-ousl-border text-[12px] font-semibold">Lock / Unlock Sem 2</button>
                 <button type="button" onclick="resetData()" class="h-10 rounded-lg border border-ousl-border text-[12px] font-semibold">Reset data</button>
             </div>`;
-
-        const searchInput = document.getElementById('search-input');
-        const searchAnchor = searchInput?.closest('div[class*="mb-"], div[class*="mt-"], div[class*="p-"], section') || searchInput;
-        const tabHome = document.getElementById('tab-home');
-
-        if (searchAnchor && tabHome?.contains(searchAnchor)) {
-            searchAnchor.insertAdjacentElement('afterend', panel);
-        } else {
-            tabHome?.prepend(panel);
-        }
-
         panel.querySelector('form').addEventListener('submit', addBook);
     }
+
+    const tabHome = document.getElementById('tab-home');
+    const searchInput = document.getElementById('search-input');
+
+    // #search-input එකේ immediate wrapper එක (හරි #search-input itself) අල්ලන්න
+    const searchRow = searchInput
+        ? (searchInput.closest('[data-search-row], .search-row, .search-wrap') || searchInput.parentElement || searchInput)
+        : null;
+
+    if (tabHome && searchRow && tabHome.contains(searchRow)) {
+        // searchRow එක tabHome එකේ direct child නොවේ නම්, tabHome ඇතුළේ ඒකේ top-level ancestor එකට පස්සේ දාන්න
+        let anchor = searchRow;
+        while (anchor.parentElement && anchor.parentElement !== tabHome) {
+            anchor = anchor.parentElement;
+        }
+        anchor.insertAdjacentElement('afterend', panel);
+    } else if (tabHome) {
+        tabHome.append(panel);
+    }
+
     panel.style.display = isAdmin() ? '' : 'none';
 }
 
