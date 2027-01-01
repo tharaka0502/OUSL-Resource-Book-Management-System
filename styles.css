@@ -63,7 +63,7 @@
         body.auth-authenticated #portal-shell {
             display: flex !important;
         }
-* ===== Responsive ===== */
+/* ===== Responsive ===== */
 .app-shell { max-width: none; min-height: 100vh; box-shadow: none; }
 #app #login-view { min-height: 100vh; }
 #app nav { max-width: none; }
