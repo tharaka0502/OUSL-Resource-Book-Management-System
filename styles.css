@@ -63,3 +63,34 @@
         body.auth-authenticated #portal-shell {
             display: flex !important;
         }
+* ===== Responsive ===== */
+.app-shell { max-width: none; min-height: 100vh; box-shadow: none; }
+#app #login-view { min-height: 100vh; }
+#app nav { max-width: none; }
+#chat-fab, #chat-modal { right: 16px; }
+#chat-modal { max-width: calc(100vw - 32px); }
+
+/* Tablet and up */
+@media (min-width: 768px) {
+    body.auth-logged-out #app #login-view {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+    }
+    #login-view > div:first-child { display: flex; align-items: center; justify-content: center; }
+    #login-view h1 { font-size: 40px; }
+    #login-view > div:last-child { width: 100%; max-width: 440px; margin: 0 auto; justify-content: center; }
+
+    #app main, #app header, #app nav {
+        padding-left: max(24px, calc((100% - 1100px) / 2));
+        padding-right: max(24px, calc((100% - 1100px) / 2));
+    }
+    #books-container.space-y-3, #my-books-container, #pending-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 14px;
+        align-items: start;
+    }
+    #books-container > *, #my-books-container > *, #pending-container > * { margin: 0 !important; }
+    #books-container > .text-center, #pending-container > .text-center { grid-column: 1 / -1; }
+    #admin-panel { max-width: 520px; }
+    #book-modal, #lock-modal { align-items: center; }
