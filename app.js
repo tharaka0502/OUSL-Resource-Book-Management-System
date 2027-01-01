@@ -12,7 +12,8 @@ function safeRemoveStorage(key) {
 const SESSION_KEY = 'myousl_books_session_v3';
 const USERS = [
     { username: 'S24013123', password: '124682005', name: 'Sadharuwan', initial: 'S' },
-    { username: 'S24013246', password: '724682892', name: 'Kalana Indusara', initial: 'K' }
+    { username: 'S24013246', password: '724682892', name: 'Kalana Indusara', initial: 'K' },
+    { username: 'ADMIN', password: 'admin123', name: 'Administrator', initial: 'A', role: 'admin' }
 ];
 
 // 42 Modules: Level 3 (15), Level 4 (12), Level 5 (15)
@@ -66,14 +67,32 @@ const booksData = [
     { id: 'ITU5309', title: 'Virtual Systems and Services', level: 'Level 5', semester: 'Semester 2', credits: 3, courseType: 'Optional', category: 'IT & Info Systems', group: 'IT', status: 'In Stock' }
 ];
 
+// Admin changes are saved in this browser
+const DATA_KEY = 'myousl_books_data_v1';
+const defaultBooks = JSON.stringify(booksData);
+let currentRole = 'student';
+const isAdmin = () => currentRole === 'admin';
+
 let activeFilter = 'All';
 let viewMode = 'list';
 let searchQuery = '';
 let selectedBookId = null;
 let sem2DemoUnlocked = false;
 
+try {
+    const saved = JSON.parse(window.localStorage.getItem(DATA_KEY));
+    if (saved && Array.isArray(saved.books)) {
+        booksData.splice(0, booksData.length, ...saved.books);
+        sem2DemoUnlocked = !!saved.sem2;
+    }
+} catch (e) { /* use default data */ }
+
+function saveData() {
+    try { window.localStorage.setItem(DATA_KEY, JSON.stringify({ books: booksData, sem2: sem2DemoUnlocked })); } catch (e) { /* ignore */ }
+}
+
 function isBookLocked(b) {
-    return b.level === 'Level 5' && b.semester === 'Semester 2' && !sem2DemoUnlocked;
+    return !isAdmin() && b.level === 'Level 5' && b.semester === 'Semester 2' && !sem2DemoUnlocked;
 }
 
 function getStatusClasses(status) {
@@ -83,18 +102,22 @@ function getStatusClasses(status) {
 }
 
 function toggleBookStatus(id) {
+    if (!isAdmin()) return;
     const b = booksData.find(x => x.id === id);
     if (!b) return;
     b.status = b.status === 'Received' ? 'Pending' : 'Received';
+    saveData();
     refreshAll();
     showToast(`${b.id} marked as ${b.status}.`);
 }
 
 function cycleStatus(id) {
+    if (!isAdmin()) return;
     const b = booksData.find(x => x.id === id);
     if (!b) return;
     const order = ['In Stock', 'Low Stock', 'Out of Stock'];
     b.status = order[(order.indexOf(b.status) + 1) % order.length];
+    saveData();
     refreshAll();
     showToast(`${b.id} stock updated to ${b.status}.`);
 }
@@ -159,9 +182,9 @@ function updateStatsAndBadges() {
 function renderFilterChips() {
     const chips = [
         { key: 'All', label: `All (${booksData.length})` },
-        { key: 'Level 3', label: 'Level 3 (15)' },
-        { key: 'Level 4', label: 'Level 4 (12)' },
-        { key: 'Level 5', label: 'Level 5 (15)' },
+        { key: 'Level 3', label: `Level 3 (${booksData.filter(b => b.level === 'Level 3').length})` },
+        { key: 'Level 4', label: `Level 4 (${booksData.filter(b => b.level === 'Level 4').length})` },
+        { key: 'Level 5', label: `Level 5 (${booksData.filter(b => b.level === 'Level 5').length})` },
         { key: 'L5 Sem 1', label: 'L5 Sem 1 (5)' },
         { key: 'L5 Sem 2', label: sem2DemoUnlocked ? '🔓 L5 Sem 2 (10)' : '🔒 L5 Sem 2 (10)' },
         { key: 'Received', label: 'Received' },
@@ -238,15 +261,12 @@ function renderBooks() {
                     <h3 class="font-semibold text-[14px] dark:text-white leading-snug">${b.title}</h3>
                     <p class="text-[11.5px] ${locked ? 'text-amber-800 dark:text-amber-300 font-medium' : 'text-[#5E656E] dark:text-slate-400'} mt-1">${meta}</p>
                 </div>
-                <div class="grid grid-cols-2 gap-2 relative z-10">
+                <div class="grid ${isAdmin() || locked ? 'grid-cols-2' : 'grid-cols-1'} gap-2 relative z-10">
                     ${locked
                         ? `<button type="button" disabled class="h-9 rounded-lg bg-slate-300 text-slate-600 text-[12px] font-semibold cursor-not-allowed">🔒 Locked</button>
                            <button type="button" onclick="event.stopPropagation(); openLockModal('${b.id}')" class="h-9 rounded-lg border border-amber-400 bg-amber-50 text-amber-900 text-[12px] font-semibold">Details</button>`
-                        : b.level === 'Level 5'
-                            ? `<button onclick="openBookModal('${b.id}')" class="h-9 rounded-lg bg-ousl-navyDeep text-white text-[12px] font-semibold">${b.status === 'Out of Stock' ? 'Waitlist' : 'Reserve'}</button>
-                               <button onclick="cycleStatus('${b.id}')" class="h-9 rounded-lg border border-ousl-border dark:border-slate-600 bg-white dark:bg-slate-800 text-[12px] font-semibold">Cycle Stock</button>`
-                            : `<button onclick="openBookModal('${b.id}')" class="h-9 rounded-lg bg-ousl-navyDeep text-white text-[12px] font-semibold">${b.status === 'Pending' ? 'Request' : 'Details'}</button>
-                               <button onclick="toggleBookStatus('${b.id}')" class="h-9 rounded-lg border border-ousl-border dark:border-slate-600 bg-white dark:bg-slate-800 text-[12px] font-semibold">${b.status === 'Pending' ? 'Mark Received' : 'Mark Pending'}</button>`
+                        : `<button onclick="openBookModal('${b.id}')" class="h-9 rounded-lg bg-ousl-navyDeep text-white text-[12px] font-semibold">${b.level === 'Level 5' ? (b.status === 'Out of Stock' ? 'Waitlist' : 'Reserve') : (b.status === 'Pending' ? 'Request' : 'Details')}</button>
+                           ${isAdmin() ? adminControls(b) : ''}`
                     }
                 </div>
                 ${locked ? '<div class="sem2-locked-overlay pointer-events-none absolute inset-0 rounded-2xl"></div>' : ''}
@@ -265,7 +285,7 @@ function renderMyBooks() {
                 </div>
                 <p class="text-[12.5px] font-semibold dark:text-white truncate">${b.title}</p>
             </div>
-            <button onclick="${b.level === 'Level 5' ? `cycleStatus('${b.id}')` : `toggleBookStatus('${b.id}')`}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border bg-white dark:bg-slate-800 border-ousl-border dark:border-slate-600">
+            <button ${isAdmin() ? '' : 'hidden'} onclick="${b.level === 'Level 5' ? `cycleStatus('${b.id}')` : `toggleBookStatus('${b.id}')`}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border bg-white dark:bg-slate-800 border-ousl-border dark:border-slate-600">
                 ${b.level === 'Level 5' ? 'Cycle' : 'Toggle'}
             </button>
         </div>
@@ -292,12 +312,103 @@ function renderPending() {
 }
 
 function refreshAll() {
+    renderAdminPanel();
     updateSemesterUI();
     updateStatsAndBadges();
     renderFilterChips();
     renderBooks();
     renderMyBooks();
     renderPending();
+}
+
+// Admin
+function adminControls(b) {
+    const list = b.level === 'Level 5' ? ['In Stock', 'Low Stock', 'Out of Stock'] : ['Received', 'Pending'];
+    return `<select onchange="setStatus('${b.id}', this.value)" aria-label="Status" class="h-9 rounded-lg border border-ousl-border bg-white dark:bg-slate-800 dark:text-white text-[12px] font-semibold px-2">
+                ${list.map(x => `<option ${x === b.status ? 'selected' : ''}>${x}</option>`).join('')}
+            </select>
+            <button onclick="deleteBook('${b.id}')" class="col-span-2 h-8 rounded-lg text-rose-700 border border-rose-200 text-[12px] font-semibold">Delete module</button>`;
+}
+
+function setStatus(id, status) {
+    const b = booksData.find(x => x.id === id);
+    if (!isAdmin() || !b) return;
+    b.status = status;
+    saveData();
+    refreshAll();
+    showToast(`${id} updated to ${status}.`);
+}
+
+let pendingDelete = null;
+function deleteBook(id) {
+    if (!isAdmin()) return;
+    if (pendingDelete !== id) {
+        pendingDelete = id;
+        showToast(`Tap Delete again to remove ${id}.`);
+        return;
+    }
+    booksData.splice(booksData.findIndex(x => x.id === id), 1);
+    pendingDelete = null;
+    saveData();
+    refreshAll();
+    showToast(`${id} deleted.`);
+}
+
+function addBook(e) {
+    e.preventDefault();
+    if (!isAdmin()) return;
+    const clean = v => v.replace(/[<>&"'`\\]/g, '').trim();
+    const f = e.target.elements;
+    const id = clean(f.code.value).toUpperCase();
+    const title = clean(f.title.value);
+    if (!id || !title) return showToast('Enter code and title.');
+    if (booksData.some(b => b.id === id)) return showToast(`${id} already exists.`);
+    const [level, semester] = f.level.value.split('|');
+    const book = { id, title, level, category: 'Computing', group: 'COU', status: semester ? 'In Stock' : 'Pending' };
+    if (semester) Object.assign(book, { semester, credits: 3, courseType: 'Optional' });
+    booksData.push(book);
+    e.target.reset();
+    saveData();
+    refreshAll();
+    showToast(`${id} added.`);
+}
+
+function resetData() {
+    if (!isAdmin()) return;
+    booksData.splice(0, booksData.length, ...JSON.parse(defaultBooks));
+    sem2DemoUnlocked = false;
+    try { window.localStorage.removeItem(DATA_KEY); } catch (e) { /* ignore */ }
+    refreshAll();
+    showToast('Data reset.');
+}
+
+function renderAdminPanel() {
+    let panel = document.getElementById('admin-panel');
+    if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'admin-panel';
+        panel.className = 'm-4 p-3.5 rounded-2xl border border-ousl-gold bg-white dark:bg-slate-800 dark:text-white space-y-2';
+        const field = 'w-full h-9 px-2 rounded-lg border border-ousl-border bg-white dark:bg-slate-900 text-[13px]';
+        panel.innerHTML = `<h2 class="font-semibold text-[14px]">Admin panel</h2>
+            <form id="admin-add-form" class="space-y-2">
+                <input name="code" placeholder="Module code" class="${field}">
+                <input name="title" placeholder="Module title" class="${field}">
+                <select name="level" class="${field}">
+                    <option value="Level 3">Level 3</option>
+                    <option value="Level 4">Level 4</option>
+                    <option value="Level 5|Semester 1">Level 5 - Semester 1</option>
+                    <option value="Level 5|Semester 2">Level 5 - Semester 2</option>
+                </select>
+                <button class="w-full h-9 rounded-lg bg-ousl-navyDeep text-white text-[12px] font-semibold">Add module</button>
+            </form>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="toggleSem2DemoUnlock()" class="h-9 rounded-lg border border-ousl-border text-[12px] font-semibold">Lock / Unlock Sem 2</button>
+                <button type="button" onclick="resetData()" class="h-9 rounded-lg border border-ousl-border text-[12px] font-semibold">Reset data</button>
+            </div>`;
+        document.getElementById('tab-home').prepend(panel);
+        panel.querySelector('form').addEventListener('submit', addBook);
+    }
+    panel.style.display = isAdmin() ? '' : 'none';
 }
 
 // Modals
@@ -317,6 +428,13 @@ function openBookModal(id) {
     document.getElementById('modal-action-btn').textContent = b.level === 'Level 5'
         ? (b.status === 'Out of Stock' ? 'Join Waitlist' : 'Confirm Reservation')
         : (b.status === 'Pending' ? 'Confirm Request & Mark Received' : 'Mark as Pending');
+    document.getElementById('modal-action-btn').style.display = '';
+    if (!isAdmin()) {
+        document.getElementById('modal-action-btn').textContent = b.level === 'Level 5'
+            ? (b.status === 'Out of Stock' ? 'Join Waitlist' : 'Confirm Reservation')
+            : 'Request Book';
+        if (b.level !== 'Level 5' && b.status !== 'Pending') document.getElementById('modal-action-btn').style.display = 'none';
+    }
     document.getElementById('book-modal').classList.remove('hidden');
 }
 function closeBookModal() { document.getElementById('book-modal').classList.add('hidden'); selectedBookId = null; }
@@ -324,6 +442,11 @@ document.getElementById('modal-action-btn').addEventListener('click', () => {
     if (!selectedBookId) return;
     const b = booksData.find(x => x.id === selectedBookId);
     const centre = document.getElementById('pickup-centre').value;
+    if (!isAdmin()) {
+        showToast(`Request sent for ${b.id} (${centre}).`);
+        closeBookModal();
+        return;
+    }
     if (b.level === 'Level 5') {
         b.status = b.status === 'Out of Stock' ? 'Low Stock' : 'In Stock';
         showToast(`Updated ${b.id} (${centre}).`);
@@ -331,6 +454,7 @@ document.getElementById('modal-action-btn').addEventListener('click', () => {
         b.status = b.status === 'Pending' ? 'Received' : 'Pending';
         showToast(`${b.id} marked ${b.status}.`);
     }
+    saveData();
     closeBookModal();
     refreshAll();
 });
@@ -341,12 +465,15 @@ function openLockModal(id) {
     if (!b) return;
     document.getElementById('lock-modal-code').textContent = `${b.id} · ${b.level} ${b.semester || ''}`;
     document.getElementById('lock-modal-title').textContent = b.title;
+    document.getElementById('demo-unlock-btn').style.display = isAdmin() ? '' : 'none';
     document.getElementById('demo-unlock-btn').textContent = sem2DemoUnlocked ? 'Lock Semester 2 Again' : 'Preview Unlock (Interview Demo)';
     document.getElementById('lock-modal').classList.remove('hidden');
 }
 function closeLockModal() { document.getElementById('lock-modal').classList.add('hidden'); }
 function toggleSem2DemoUnlock() {
+    if (!isAdmin()) return;
     sem2DemoUnlocked = !sem2DemoUnlocked;
+    saveData();
     closeLockModal();
     refreshAll();
     showToast(sem2DemoUnlocked ? 'Sem 2 unlocked (demo).' : 'Sem 2 locked.');
@@ -405,6 +532,7 @@ function setAuthView(loggedIn) {
 }
 
 function grantAccess(user, welcome = false) {
+    currentRole = user.role || 'student';
     document.getElementById('header-avatar').textContent = user.initial;
     document.getElementById('hero-user-name').textContent = user.name;
     document.getElementById('profile-avatar').textContent = user.initial;
@@ -421,6 +549,7 @@ function grantAccess(user, welcome = false) {
 
 function revokeAccess() {
     safeRemoveStorage(SESSION_KEY);
+    currentRole = 'student';
     chatModal.classList.add('hidden');
     closeBookModal();
     closeLockModal();
@@ -447,6 +576,9 @@ if (initialUser) {
 document.getElementById('sign-out-btn').addEventListener('click', revokeAccess);
 document.getElementById('toggle-password').addEventListener('click', () => {
     passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+    const hidden = passwordInput.type === 'password';
+    document.getElementById('eye-closed').classList.toggle('hidden', !hidden);
+    document.getElementById('eye-open').classList.toggle('hidden', hidden);
 });
 
 document.getElementById('login-form').addEventListener('submit', e => {
